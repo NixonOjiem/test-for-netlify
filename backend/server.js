@@ -27,5 +27,9 @@ app.get("/api/items", async (req, res) => {
   }
 });
 
-const PORT = process.env.PORT || 3000;
+app.get("/", async (req, res) => {
+  res.send("Server running on port 7000");
+});
+
+const PORT = process.env.PORT || 7000;
 app.listen(PORT, () => console.log(`API listening on port ${PORT}`));
