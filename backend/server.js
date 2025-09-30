@@ -4,7 +4,7 @@ const mysql = require("mysql2/promise");
 const cors = require("cors");
 
 const app = express();
-app.use(cors({ origin: "https://my-app-netlify" })); // allow Netlify domain to access your API
+app.use(cors({ origin: "*" })); // allow Netlify domain to access your API
 
 // create a connection pool
 const pool = mysql.createPool({
@@ -17,9 +17,11 @@ const pool = mysql.createPool({
 });
 
 // simple GET endpoint
-app.get("/api/items", async (req, res) => {
+app.get("/api/products", async (req, res) => {
   try {
-    const [rows] = await pool.query("SELECT id, name FROM items");
+    const [rows] = await pool.query(
+      "SELECT id, name, category, price, in_stock FROM products"
+    );
     res.json(rows);
   } catch (err) {
     console.error(err);
@@ -29,6 +31,20 @@ app.get("/api/items", async (req, res) => {
 
 app.get("/", async (req, res) => {
   res.send("Server running on port 7000");
+});
+
+app.get("/api/db-check", async (req, res) => {
+  try {
+    const connection = await pool.getConnection();
+    await connection.ping(); // sends a ping to confirm connection
+    connection.release();
+    res.json({ status: "Connected to database" });
+  } catch (err) {
+    console.error("Database connection failed:", err);
+    res
+      .status(500)
+      .json({ status: "Database connection failed", error: err.message });
+  }
 });
 
 const PORT = process.env.PORT || 7000;
